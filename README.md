@@ -60,7 +60,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Unit tests cover validation, drawdowns, ranges, returns and the CSV. Browser tests run against the built site with stubbed Kraken responses, and include an accessibility check. One extra test compares the live launch candle with the saved copy and is skipped when Kraken is unreachable.
+Unit tests cover validation, drawdowns, ranges, returns and the CSV. Browser tests run against the built site with stubbed Kraken responses, and include an accessibility check. One extra test compares the live launch candle with the saved copy and tolerates an outage: it then passes with a note that nothing was compared.
 
 ## Attribution
 
