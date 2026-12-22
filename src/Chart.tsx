@@ -168,9 +168,6 @@ export function Chart({ view, scale, cursor, onCursor }: Props) {
             </g>
           );
         })}
-        <text className="panel-name" x={LEFT} y={FALL.top - 10}>
-          Drawdown from the highest close
-        </text>
         {HALVINGS.filter(({ time }) => time >= points[0]!.time && time <= points[last]!.time).map((halving) => {
           const place = x(halving.time * 1000);
           return (
@@ -182,6 +179,9 @@ export function Chart({ view, scale, cursor, onCursor }: Props) {
             </g>
           );
         })}
+        <text className="panel-name" x={LEFT} y={FALL.top - 10}>
+          Drawdown from the highest close
+        </text>
         <path className="bars" d={drawn.bars} />
         <path className="closes" d={drawn.closes} />
         <path className="falls" d={drawn.falls} />

@@ -152,6 +152,9 @@ button:disabled {
   font-size: 21px;
   line-height: 1.4;
 }
+.date {
+  white-space: nowrap;
+}
 .stats small {
   display: block;
   line-height: 1.4;
@@ -271,12 +274,17 @@ button:disabled {
   stroke: #8a8a84;
   stroke-dasharray: 3 4;
 }
+.panel-name {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 6px;
+}
 .chart .halving text {
   fill: var(--text);
 }
 .bars {
   fill: none;
-  stroke: #55554f;
+  stroke: #6b6b64;
 }
 .closes {
   fill: none;

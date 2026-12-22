@@ -5,7 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 const source = "https://api.kraken.com/0/public/OHLC?pair=ZECUSD&interval=10080";
 const WEEK = 604800;
 
-const response = await fetch(source);
+const response = await globalThis.fetch(source);
 if (!response.ok) throw new Error(`Kraken answered ${response.status}`);
 const body = await response.json();
 if (body.error?.length) throw new Error(body.error.join(", "));
@@ -18,4 +18,4 @@ const head = JSON.stringify({ source, fetchedAt: new Date(now * 1000).toISOStrin
 const lines = rows.map((row) => JSON.stringify(row)).join(",\n");
 await mkdir("src/data", { recursive: true });
 await writeFile("src/data/weekly-snapshot.json", `${head},"rows":[\n${lines}\n]}\n`);
-console.log(`${rows.length} closed weekly candles written`);
+globalThis.console.log(`${rows.length} closed weekly candles written`);

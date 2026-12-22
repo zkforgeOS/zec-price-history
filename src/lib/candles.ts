@@ -43,6 +43,7 @@ export function parseRows(rows: unknown, interval: Interval): Candle[] {
     if (typeof time !== "number" || !Number.isSafeInteger(time) || time <= previous || time % SECONDS.daily !== 0) {
       throw new Error("Invalid candle time");
     }
+    if (previous >= 0 && (time - previous) % SECONDS[interval] !== 0) throw new Error("Invalid candle spacing");
     if (typeof trades !== "number" || !Number.isSafeInteger(trades) || trades < 0) throw new Error("Invalid trade count");
     previous = time;
     const candle: Candle = {

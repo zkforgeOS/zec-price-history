@@ -19,6 +19,9 @@ import { downloadCsv } from "./lib/csv";
 import { candleLabel, formatAge, formatBasisPoints, formatDecimal, formatDrawdown, formatUsd, formatVolume } from "./lib/format";
 import { useMarket, type Feed } from "./useMarket";
 
+/** Weekly candle of 2018-01-11, whose low is far outside its neighbours. */
+const ODD_LOW_TIME = 1_515_628_800;
+
 interface Settings {
   range: RangeId;
   scale: ScaleId;
@@ -61,6 +64,10 @@ function Stat({ name, value, children }: { name: string; value: string; children
       </dd>
     </div>
   );
+}
+
+function When({ time, interval }: { time: number; interval: Interval }) {
+  return <span className="date">{candleLabel(time, interval).toLowerCase()}</span>;
 }
 
 function Choice<T extends string>(props: {
@@ -192,6 +199,8 @@ export function App() {
   const latest = newest?.candles.at(-1);
   const launch = weekly.series?.candles.filter((candle) => candle.time >= LAUNCH_TIME && candle.time < LAUNCH_END) ?? [];
   const launchWeek = launch[0]?.time === LAUNCH_TIME ? launch[0] : undefined;
+  const oddLow = weekly.series?.candles.find((candle) => candle.time === ODD_LOW_TIME);
+  const selected = view && cursor !== null ? Math.min(cursor, view.points.length - 1) : null;
   const lastPoint = view?.points.at(-1);
   const lowest = view?.points.reduce((worst, point) => (point.drawdown < worst.drawdown ? point : worst));
   const refreshing = weekly.loading || daily.loading;
@@ -237,18 +246,18 @@ export function App() {
         {view && lastPoint && lowest && latest && newest && (
           <dl className="stats">
             <Stat name="Last price" value={formatUsd(latest.close)}>
-              {newest.origin === "snapshot" ? "Saved copy, " : ""}
-              {newest.interval} candle, {isoDate(latest.time)}
+              {newest.origin === "snapshot" ? "Saved copy. " : ""}
+              {newest.interval === "daily" ? "Daily" : "Weekly"} candle, <span className="date">{isoDate(latest.time)}</span>
               {latest.time + SECONDS[newest.interval] > now ? ", still open" : ""}
             </Stat>
             <Stat name="Change in view" value={formatBasisPoints(changeBasisPoints(view.points[0]!.close, lastPoint.close))}>
-              From the {formatUsd(view.points[0]!.close)} close, {candleLabel(view.points[0]!.time, view.interval).toLowerCase()}
+              From the {formatUsd(view.points[0]!.close)} close, <When time={view.points[0]!.time} interval={view.interval} />
             </Stat>
             <Stat name="Below the highest close" value={formatDrawdown(lastPoint.drawdown)}>
-              {formatUsd(view.peak.close)}, {candleLabel(view.peak.time, view.peak.interval).toLowerCase()}
+              {formatUsd(view.peak.close)}, <When time={view.peak.time} interval={view.peak.interval} />
             </Stat>
             <Stat name="Deepest drawdown in view" value={formatDrawdown(lowest.drawdown)}>
-              {formatUsd(lowest.close)}, {candleLabel(lowest.time, view.interval).toLowerCase()}
+              {formatUsd(lowest.close)}, <When time={lowest.time} interval={view.interval} />
             </Stat>
           </dl>
         )}
@@ -279,8 +288,8 @@ export function App() {
           </div>
           {view ? (
             <>
-              <Readout view={view} index={cursor ?? view.points.length - 1} now={now} />
-              <Chart view={view} scale={scale} cursor={cursor} onCursor={setCursor} />
+              <Readout view={view} index={selected ?? view.points.length - 1} now={now} />
+              <Chart view={view} scale={scale} cursor={selected} onCursor={setCursor} />
               <p id="chart-help" className="hint">
                 Line: {view.interval} close. Bars: high to low. With the chart focused, use the arrow keys, Page Up, Page Down, Home and End
                 to move between candles, and Escape to clear.
@@ -329,7 +338,7 @@ export function App() {
             </section>
             {launchWeek && (
               <section className="panel wide" aria-labelledby="launch-title">
-                <h2 id="launch-title">Reading the launch weeks</h2>
+                <h2 id="launch-title">Reading the extreme prices</h2>
                 <p>
                   The first weekly candle opened at {formatUsd(launchWeek.open)}, reached {formatUsd(launchWeek.high)} and closed at{" "}
                   {formatUsd(launchWeek.close)}, on only {formatVolume(launchWeek.volume)} traded in the whole week. Very little ZEC existed
@@ -340,6 +349,12 @@ export function App() {
                   closes, not highs, but the {formatUsd(launchWeek.close)} launch close still sets the early peak. Leaving out the first{" "}
                   {LAUNCH_WEEKS} weeks starts the chart and the peak on {isoDate(LAUNCH_END)}.
                 </p>
+                {oddLow && (
+                  <p>
+                    One later bar also stands out: the week from {isoDate(oddLow.time)} has a low of {formatUsd(oddLow.low)} although it
+                    opened at {formatUsd(oddLow.open)} and closed at {formatUsd(oddLow.close)}. It is shown as Kraken reports it.
+                  </p>
+                )}
               </section>
             )}
           </div>
