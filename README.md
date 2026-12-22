@@ -1,5 +1,9 @@
 # ZEC Price History
 
+[Open the application](https://zec-price-history.apps.zkforge.fun) | [Development timeline](https://zkforge.fun/applications/zec-price-history)
+
+![Screenshot of ZEC Price History](docs/screenshot.png)
+
 The full ZEC/USD price record on Kraken since the launch week of 27 October 2016, on one chart. It runs in the browser, needs no account and stores nothing.
 
 The first weekly candle has a high of $30,000 on about 60 ZEC of volume. The application explains that week, opens on a log scale so that it does not flatten everything after it, and can leave the first four weeks out.
